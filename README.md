@@ -13,7 +13,15 @@ Portfolio for GoHighLevel lead systems and workflow automation (Zapier, Make, n8
 5. **Background**: photo, quick facts, experience and education, toolkit and certifications
 6. **FAQ** and **Contact**, then a footer with local time (UTC+8)
 
-A short "hello" intro screen plays once per visit, and not at all for visitors who turn off motion.
+## Motion
+
+- **Intro screen**: "Hello" in a few languages, then a curtain lifts with a curved edge. Once per visit.
+- **Smooth scrolling**: [Lenis](https://github.com/darkroomengineering/lenis) (MIT), the engine locomotive-scroll v5 is built on. It's kept in `vendor/lenis.min.js`, so the site doesn't depend on a CDN for it.
+- **Parallax**: elements with `data-speed` move slightly slower or faster than the page; `data-speed-x` drifts sideways as you scroll (hero text). Desktop only.
+- **Entrances**: elements with `data-reveal` fade and rise once when they come into view; the nav items and hero come in one after another.
+- **Carousel**: tilt and glare on hover, drag with the mouse, swipe on touch.
+
+Everything above switches off for visitors who turn on "reduce motion" in their device settings, and keyboard scrolling keeps working.
 
 ## Design
 
@@ -37,4 +45,4 @@ Content lives in the arrays below the settings: `SERVICES`, `STEPS`, `FAQ`, `EXP
 
 ## Other files
 
-`robots.txt`, `sitemap.xml`, `favicon.svg`, `og-image.jpg` (link preview), `404.html`, `vercel.json` (image caching).
+`vendor/lenis.min.js`, `robots.txt`, `sitemap.xml`, `favicon.svg`, `og-image.jpg` (link preview), `404.html`, `vercel.json` (image caching).
