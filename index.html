@@ -528,7 +528,7 @@
     /* ===== ABOUT ===== */
     .about-grid { display: grid; grid-template-columns: 300px 1fr; gap: 4rem; align-items: start; }
     .about-photo { position: relative; }
-    .about-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top center; border-radius: var(--r-lg); border: 1px solid var(--line-strong); background: var(--surface); }
+    .about-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: top center; border-radius: var(--r-lg); border: 1px solid var(--line-strong); background: var(--surface); }
     .about-photo::before {
       content: ''; position: absolute; inset: 0; transform: translate(14px, 14px); z-index: -1;
       border: 1px solid var(--accent); border-radius: var(--r-lg); background-image: var(--grid); background-size: 14px 14px;
@@ -567,7 +567,7 @@
       .facts { margin-top: 0; }
       .bg-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 520px) { .about-side { grid-template-columns: 1fr; } .about-photo { max-width: 180px; } }
+    @media (max-width: 520px) { .about-side { grid-template-columns: 1fr; } .about-photo { max-width: 200px; } }
 
     /* design & spreadsheet drawer */
     .drawer { margin-top: 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
@@ -652,6 +652,19 @@
     .modal-nav.prev { left: 1.2rem; }
     .modal-nav.next { right: 1.2rem; }
     @media (max-width: 640px) { .modal-nav { width: 38px; height: 38px; } .modal-nav.prev { left: .3rem; } .modal-nav.next { right: .3rem; } }
+
+    /* ===== EMAIL DIALOG ===== */
+    .mail-modal { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; padding: 1.2rem; background: rgba(11,16,32,.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: fadein .18s ease; }
+    .mail-box { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); padding: 1.6rem; position: relative; animation: drop .22s var(--ease); }
+    .mail-box h2 { font-family: var(--display); font-size: 1.35rem; letter-spacing: -.025em; padding-right: 2rem; }
+    .mail-box > p { color: var(--soft); font-size: .92rem; margin-top: .35rem; }
+    .mail-x { position: absolute; top: .9rem; right: .9rem; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 1.1rem; display: grid; place-items: center; }
+    .mail-x:hover { border-color: var(--ink); }
+    .mail-addr { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin: 1.2rem 0 1rem; padding: .55rem .55rem .55rem .9rem; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface-2); }
+    .mail-addr code { font-family: var(--mono); font-size: .86rem; overflow-wrap: anywhere; }
+    .mail-opts { display: grid; gap: .5rem; }
+    .mail-opts .btn { width: 100%; justify-content: space-between; }
+    .mail-status { min-height: 1.2em; margin-top: .7rem; font-family: var(--mono); font-size: .74rem; color: var(--live-ink); }
 
     /* ===== CONTACT ===== */
     .contact { position: relative; padding: 7rem 0 6rem; background: var(--ink); color: #fff; overflow: hidden; }
@@ -1095,7 +1108,7 @@
     ];
 
     const SOCIAL = [
-      { label: 'Email', value: 'Send a message', href: MAIL_HREF, mark: '✉', bg: '#2B4EFF' },
+      { label: 'Email', value: EMAIL, href: MAIL_HREF, mark: '✉', bg: '#2B4EFF', mail: true },
       { label: 'Phone', value: '+63 991 864 2590', href: 'tel:+639918642590', mark: '☎', bg: '#12B76A' },
       { label: 'Upwork', value: 'View profile', href: 'https://www.upwork.com/freelancers/~016f58b5fc0fb20890', mark: 'Up', bg: '#14A800' },
       { label: 'OnlineJobs.ph', value: 'View profile', href: 'https://www.onlinejobs.ph/jobseekers/info/4781814', mark: 'OJ', bg: '#1C64F2' },
@@ -1107,9 +1120,19 @@
        ============================================================ */
     const arrow = (s) => h('span', { className: 'arr', 'aria-hidden': 'true' }, s || '→');
 
+    // Every "Email me" button opens the email dialog: mailto links do
+    // nothing on computers without a mail app, so the dialog also offers
+    // Gmail and a copy button. Links still point at mailto as a fallback.
+    const openMail = (e) => {
+      if (BOOKING_URL && !(e && e.currentTarget && e.currentTarget.dataset.mail)) return;
+      if (e) e.preventDefault();
+      window.dispatchEvent(new CustomEvent('open-mail', { detail: e ? e.currentTarget : null }));
+    };
+
     function CtaLink(props) {
       const c = primaryCta();
       return h('a', {
+        onClick: (e) => { if (props.onClick) props.onClick(e); openMail(e); },
         href: c.href, className: props.className,
         target: c.external ? '_blank' : null, rel: c.external ? 'noopener' : null,
       }, props.label || c.label, arrow(c.external ? '↗' : '→'));
@@ -1177,7 +1200,7 @@
               h('a', { href: '#' + id, className: active === id ? 'active' : '', 'aria-current': active === id ? 'true' : null, onClick: () => setOpen(false) }, label)
             )),
             h('li', { className: 'menu-cta' },
-              h('a', { href: c.href, target: c.external ? '_blank' : null, rel: c.external ? 'noopener' : null, onClick: () => setOpen(false) }, c.label))
+              h('a', { href: c.href, target: c.external ? '_blank' : null, rel: c.external ? 'noopener' : null, onClick: (e) => { setOpen(false); openMail(e); } }, c.label))
           ),
           h('div', { className: 'nav-right' },
             h(CtaLink, { className: 'btn btn-dark btn-sm nav-cta', label: BOOKING_URL ? 'Book a call' : 'Email me' }),
@@ -1481,7 +1504,7 @@
           h('div', { className: 'about-grid' },
             h('div', { className: 'about-side reveal' },
               h('div', { className: 'about-photo' },
-                h('img', { src: 'profile.jpg?v=4', alt: 'Portrait of Danielle Angelo Malixi', width: 300, height: 375, loading: 'lazy' })),
+                h('img', { src: 'profile.jpg?v=4', alt: 'Portrait of Danielle Angelo Malixi', width: 300, height: 300, loading: 'lazy' })),
               h('ul', { className: 'facts', 'aria-label': 'Quick facts' },
                 h('li', null, h('span', null, 'Based in'), h('b', null, 'SJDM, Bulacan, PH')),
                 h('li', null, h('span', null, 'Time zone'), h('b', null, 'UTC+8')),
@@ -1612,7 +1635,7 @@
             SOCIAL.map((s, i) => {
               const ext = s.href.startsWith('http');
               return h('li', { key: i },
-                h('a', { href: s.href, target: ext ? '_blank' : null, rel: ext ? 'noopener' : null },
+                h('a', { href: s.href, target: ext ? '_blank' : null, rel: ext ? 'noopener' : null, 'data-mail': s.mail ? '1' : null, onClick: s.mail ? openMail : null },
                   h('span', { className: 'social-mark', style: { background: s.bg }, 'aria-hidden': 'true' }, s.mark),
                   h('span', null, h('span', { className: 'label' }, s.label), h('span', { className: 'value' }, s.value)),
                   h('span', { className: 'go', 'aria-hidden': 'true' }, ext ? '↗' : '→')
@@ -1630,7 +1653,7 @@
           h('nav', { 'aria-label': 'Footer' },
             h('a', { href: '#work' }, 'Work'),
             h('a', { href: '#services' }, 'Services'),
-            h('a', { href: MAIL_HREF }, 'Email'),
+            h('a', { href: MAIL_HREF, 'data-mail': '1', onClick: openMail }, 'Email'),
             h('a', { href: '#home' }, 'Back to top ↑')
           )
         )
@@ -1677,6 +1700,57 @@
     }
 
     /* ============================================================
+       EMAIL DIALOG — Gmail, copy address, or the visitor's mail app
+       ============================================================ */
+    const GMAIL_HREF = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(EMAIL) + '&su=' + encodeURIComponent('Automation project');
+
+    function copyText(t) {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+      return new Promise((res, rej) => {
+        const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy') ? res() : rej(); } catch (err) { rej(err); } finally { ta.remove(); }
+      });
+    }
+
+    function MailDialog(props) {
+      const ref = useRef(null), firstRef = useRef(null);
+      const [status, setStatus] = useState('');
+      useEffect(() => {
+        if (firstRef.current) firstRef.current.focus();
+        const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        const onKey = (e) => {
+          if (e.key === 'Escape') { e.preventDefault(); props.close(); }
+          else if (e.key === 'Tab' && ref.current) {
+            const f = ref.current.querySelectorAll('a[href], button');
+            const first = f[0], last = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        };
+        document.addEventListener('keydown', onKey);
+        return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+      }, []);
+      const copy = () => copyText(EMAIL).then(() => setStatus('Copied ' + EMAIL), () => setStatus('Couldn\'t copy. Select the address above instead.'));
+      return h('div', { className: 'mail-modal', onClick: props.close },
+        h('div', { className: 'mail-box', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mail-title', 'aria-describedby': 'mail-desc', ref: ref, onClick: e => e.stopPropagation() },
+          h('button', { type: 'button', className: 'mail-x', onClick: props.close, 'aria-label': 'Close' }, '×'),
+          h('h2', { id: 'mail-title' }, 'Email me about a project'),
+          h('p', { id: 'mail-desc' }, 'Tell me what keeps slipping through. I reply within 1 business day.'),
+          h('div', { className: 'mail-addr' },
+            h('code', null, EMAIL),
+            h('button', { type: 'button', className: 'btn btn-ghost btn-sm', onClick: copy }, 'Copy')
+          ),
+          h('div', { className: 'mail-opts' },
+            h('a', { ref: firstRef, href: GMAIL_HREF, target: '_blank', rel: 'noopener', className: 'btn btn-primary', onClick: () => setTimeout(props.close, 50) }, 'Open in Gmail', arrow('↗')),
+            h('a', { href: MAIL_HREF, className: 'btn btn-ghost' }, 'Open my mail app', arrow())
+          ),
+          h('p', { className: 'mail-status', role: 'status', 'aria-live': 'polite' }, status)
+        )
+      );
+    }
+
+    /* ============================================================
        REVEAL ON SCROLL
        Adds .in to .reveal elements as they enter the viewport.
        Skipped entirely for reduced-motion users or old browsers.
@@ -1703,8 +1777,20 @@
        ============================================================ */
     function App() {
       const [box, setBox] = useState(null);
+      const [mail, setMail] = useState(false);
       const lastTrigger = useRef(null);
+      const mailTrigger = useRef(null);
       useReveal();
+      useEffect(() => {
+        const on = (e) => { mailTrigger.current = e.detail || document.activeElement; setMail(true); };
+        window.addEventListener('open-mail', on);
+        return () => window.removeEventListener('open-mail', on);
+      }, []);
+      const closeMail = () => {
+        setMail(false);
+        const t = mailTrigger.current;
+        if (t && t.focus && document.contains(t)) setTimeout(() => t.focus(), 0);
+      };
       const openBox = (items, i, trigger) => { lastTrigger.current = trigger || document.activeElement; setBox({ items: items, i: i || 0 }); };
       const close = () => {
         setBox(null);
@@ -1726,7 +1812,8 @@
           h(Contact)
         ),
         h(Footer),
-        box ? h(Lightbox, { box: box, close: close, step: step }) : null
+        box ? h(Lightbox, { box: box, close: close, step: step }) : null,
+        mail ? h(MailDialog, { close: closeMail }) : null
       );
     }
 
