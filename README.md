@@ -39,6 +39,7 @@ Settings are at the top of the script in `index.html`:
 
 - `BOOKING_URL`: paste a Calendly or GHL calendar link. While it's empty, "Get in touch" opens the email window (Gmail, copy address, or mail app).
 - `TRY_IT`: your live demos. There's a commented example entry right above it.
+- `GHL_LIVE`: the GoHighLevel demo's landing page and booking calendar buttons. Switched off (`false`) because those pages returned 404; set it to `true` once they're republished, and update `GHL_LANDING` / `GHL_BOOKING` if the links changed.
 - `SERVICES[].price`: leave as `''` to show "Starter rate, quoted after a short call", or set a price like `'From $150'`.
 
 Content lives in the arrays below the settings: `SERVICES`, `STEPS`, `FAQ`, `EXPERIENCE` / `EDUCATION` (the `short` line shows in the timeline), `TOOLS`, `CERTS`, `CASES` (`cardCap`, `kind`, `pbr`, `gallery` and `stats` drive the project cards and details), `DESIGNS`, `SPREADSHEETS` and `SOCIAL`.

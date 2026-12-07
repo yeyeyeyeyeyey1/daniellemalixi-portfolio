@@ -503,7 +503,7 @@
     <main class="fallback">
       <h1>Danielle Angelo Malixi — AI automation &amp; GoHighLevel specialist</h1>
       <p>I build GoHighLevel lead systems and workflow automations for small businesses and agencies: leads answered in under a minute, follow-ups that run themselves, and the right information in front of your team before anyone asks for it.</p>
-      <p>Services: workflow automation, GoHighLevel lead-response systems, and custom AI and Google Apps Script builds. Based in San Jose del Monte, Bulacan, Philippines (UTC+8).</p>
+      <p>Services: workflow automation, GoHighLevel lead-response systems, and custom AI and Google Apps Script builds. Graduating IT student at STI College SJDM, based in San Jose del Monte, Bulacan, Philippines (UTC+8).</p>
       <p><a href="mailto:mdanielleangelo@gmail.com">mdanielleangelo@gmail.com</a> · <a href="https://www.upwork.com/freelancers/~016f58b5fc0fb20890">Upwork</a> · <a href="https://www.linkedin.com/in/danielle-angelo-malixi-427470390/">LinkedIn</a></p>
     </main>
   </div>
@@ -636,8 +636,8 @@
         title: 'Bachelor of Science in Information Technology',
         when: '2023 — Present',
         where: 'STI College SJDM · San Jose del Monte, Bulacan',
-        short: 'Currently studying, with a focus on IT, databases and systems.',
-        bullets: ['Currently pursuing — focused on IT, databases, and systems.'],
+        short: 'Graduating student, with a focus on IT, databases and systems.',
+        bullets: ['Graduating student, focused on IT, databases and systems.'],
       },
     ];
 
@@ -706,13 +706,22 @@
     ];
 
     // Case-study content copied from the source documents, section for section.
+    // GoHighLevel demo pages. Set GHL_LIVE to true when they load again
+    // (update the two links if GoHighLevel gives you new ones).
+    const GHL_LIVE = false;
+    const GHL_LANDING = 'https://sites.leadconnectorhq.com/preview/7UCrIkmVVfg75SQkKqtW';
+    const GHL_BOOKING = 'https://api.leadconnectorhq.com/widget/booking/DzHtB9I9NdwROgIQrm0x';
+
     const CASES = [
       {
         label: 'Demo build · fictional business',
         demo: true,
-        tryLinks: [
-          { label: 'Open the landing page', href: 'https://sites.leadconnectorhq.com/preview/7UCrIkmVVfg75SQkKqtW' },
-        ],
+        // Live links are switched off: the GoHighLevel pages below returned
+        // "404 Page not found" on 7 Dec 2026. To bring them back, set
+        // GHL_LIVE to true (top of CASES) once the pages are republished.
+        tryLinks: GHL_LIVE ? [
+          { label: 'Open the landing page', href: GHL_LANDING },
+        ] : [],
         tab: 'GoHighLevel System',
         badge: 'GoHighLevel',
         kicker: 'GoHighLevel · Done-for-you lead system',
@@ -754,9 +763,9 @@
           { t: 'h', v: 'What this system does' },
           { t: 'p', v: 'It answers every lead in under a minute, 24/7 — even when you\'re on a job.' },
           { t: 'p', v: 'Here\'s what happens automatically:' },
-          { t: 'links', v: [
-            { label: 'View the landing page →', href: 'https://sites.leadconnectorhq.com/preview/7UCrIkmVVfg75SQkKqtW' },
-          ]},
+          GHL_LIVE ? { t: 'links', v: [
+            { label: 'View the landing page →', href: GHL_LANDING },
+          ]} : null,
           { t: 'fig', src: 'ghl-01-landing-page.jpg?v=4', cap: 'The landing page and quote request form' },
 
           { t: 'sub', v: 'When someone fills out your form' },
@@ -812,10 +821,10 @@
             'A booking calendar with automatic reminders',
             'A pipeline that shows exactly where every lead stands and tracking so you can see which leads came from where',
           ]},
-          { t: 'links', v: [
-            { label: 'View the landing page →', href: 'https://sites.leadconnectorhq.com/preview/7UCrIkmVVfg75SQkKqtW' },
-            { label: 'Try the booking calendar →', href: 'https://api.leadconnectorhq.com/widget/booking/DzHtB9I9NdwROgIQrm0x' },
-          ]},
+          GHL_LIVE ? { t: 'links', v: [
+            { label: 'View the landing page →', href: GHL_LANDING },
+            { label: 'Try the booking calendar →', href: GHL_BOOKING },
+          ]} : null,
 
           { t: 'h', v: 'It works for any home services business' },
           { t: 'fig', src: 'ghl-11-custom-values.jpg?v=4', cap: 'Every business detail lives in one place' },
@@ -931,6 +940,16 @@
     const motionOn = () => document.documentElement.classList.contains('motion');
     // Stagger helper for entrance animations: rv(2) -> starts 0.2s after the first.
     const rv = (i, step) => ({ 'data-reveal': '', style: { '--d': ((i || 0) * (step || .1)).toFixed(2) + 's' } });
+    // Scrolls to an element (or y position) below the fixed nav. Smooth
+    // scrolling first re-reads the real position, because keyboard focus,
+    // find-in-page or a resize can move the page without it knowing.
+    const NAV_GAP = 90;
+    function scrollToTarget(target) {
+      const y = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY - NAV_GAP;
+      const l = window.__lenis;
+      if (l) { l.scrollTo(window.scrollY, { immediate: true, force: true }); l.scrollTo(y, { force: true }); }
+      else window.scrollTo({ top: y, behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }
     // Locks page scrolling for menus and dialogs, and pauses smooth scrolling.
     let locks = 0;
     function lockScroll(on) {
@@ -1104,7 +1123,7 @@
           h('div', null,
             h('ul', Object.assign({ className: 'pills', 'aria-label': 'Main tools', 'data-speed-x': '.09' }, rv(0)), ['gohighlevel', 'zapier', 'make', 'n8n', 'apps script'].map(t => h('li', { key: t, className: 'pill' }, t))),
             h('h1', Object.assign({ id: 'hero-title', 'data-speed-x': '.06' }, rv(1)), 'Hello, I\'m', h('br'), h('span', { className: 'name text-gradient' }, 'Danielle.')),
-            h('p', Object.assign({ className: 'hero-sub', 'data-speed-x': '.06' }, rv(2)), 'An AI automation and GoHighLevel specialist. I build lead systems that answer every lead in under a minute, with follow-ups that run themselves and stop the moment the customer replies.'),
+            h('p', Object.assign({ className: 'hero-sub', 'data-speed-x': '.06' }, rv(2)), 'An AI automation and GoHighLevel specialist, and a graduating IT student. I build lead systems that answer every lead in under a minute, with follow-ups that run themselves and stop the moment the customer replies.'),
             h('div', Object.assign({ className: 'hero-actions' }, rv(3)),
               h(CtaLink, { className: 'btn btn-primary btn-lg', label: BOOKING_URL ? 'Book a call' : 'Get in touch', icon: 'right' }),
               h('a', { href: '#projects', className: 'btn btn-outline btn-lg' }, 'See my work')
@@ -1119,10 +1138,11 @@
     /* ============================================================
        ABOUT — statement and honest numbers
        ============================================================ */
+    // Every number comes from the two builds in Projects.
     const ABOUT_STATS = [
-      { value: '9', label: 'Workflows in my GoHighLevel build' },
-      { value: '< 1 min', label: 'From form fill to first reply' },
-      { value: '$0', label: 'Monthly cost to run Snip to Document' },
+      { value: '9', label: 'automated workflows in my GoHighLevel lead system' },
+      { value: '< 1 min', label: 'for that system to reply to a new lead' },
+      { value: '$0', label: 'a month to run my Snip to Document tool' },
     ];
 
     function About() {
@@ -1130,8 +1150,7 @@
         h('div', { className: 'wrap' },
           h('h2', { className: 'sr-only', id: 'about-title' }, 'About'),
           h('p', Object.assign({ className: 'statement', 'data-speed': '.08' }, rv(0)),
-            'I build ', h('a', { href: '#projects' }, 'GoHighLevel lead systems and workflow automations'),
-            ' for small businesses and agencies, connecting the tools a team already uses with Zapier, Make, n8n and Google Apps Script. I\'m studying IT at STI College SJDM, and before automation I spent a few years in admin and social media work, which taught me what actually breaks in a small business\'s day.'),
+            'I build GoHighLevel lead systems and workflow automations for small businesses and agencies, so every lead gets an answer and every follow-up goes out without anyone having to remember it. Here\'s what my two builds do:'),
           h('ul', { className: 'stats' },
             ABOUT_STATS.map((s, i) => h('li', Object.assign({ key: s.label }, rv(i + 1, .15)), h('b', { className: 'text-gradient' }, s.value), h('span', null, s.label))))
         )
@@ -1172,7 +1191,9 @@
         const t = trackRef.current; if (!t) return;
         const slide = t.firstChild; if (!slide) return;
         const step = slide.getBoundingClientRect().width + 19;
-        setCur(Math.min(items.length - 1, Math.round(t.scrollLeft / step)));
+        const end = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4;
+        setEnd(end);
+        setCur(end ? items.length - 1 : Math.min(items.length - 1, Math.round(t.scrollLeft / step)));
       };
       const go = (d) => {
         const t = trackRef.current; if (!t) return;
@@ -1201,14 +1222,15 @@
         },
       };
       dragProps.onPointerCancel = dragProps.onPointerUp;
-      const atEnd = () => { const t = trackRef.current; return t ? t.scrollLeft + t.clientWidth >= t.scrollWidth - 4 : false; };
+      const [end, setEnd] = useState(false);
       const [, force] = useState(0);
-      useEffect(() => { const f = () => force(x => x + 1); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+      useEffect(() => { onScroll(); }, []);
+      useEffect(() => { const f = () => { onScroll(); force(x => x + 1); }; window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
 
       const choose = (i) => {
         setSel(i); setFull(false);
         const d = document.getElementById('project-detail');
-        if (d && window.innerWidth < 900) d.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+        if (d && window.innerWidth < 900) scrollToTarget(d);
       };
 
       const media = (it) => {
@@ -1225,7 +1247,7 @@
         h('div', { className: 'glow b', 'aria-hidden': 'true' }),
         h('div', { className: 'wrap', style: { position: 'relative', zIndex: 1 } },
           h(Head, { kicker: 'Projects', id: 'projects-title', title: 'Automations, explained step by step.',
-            sub: 'Both builds run inside GoHighLevel or Google Workspace, so each one comes with screenshots and a full write-up. Pick a card to see the details.' }),
+            sub: 'My two automation builds run inside GoHighLevel and Google Workspace, so each one comes with screenshots and a full write-up. You\'ll also find design and spreadsheet work from my earlier roles. Pick a card to see the details.' }),
           h('div', { className: 'carousel' },
             h('button', { type: 'button', className: 'car-btn prev', onClick: () => go(-1), disabled: cur === 0, 'aria-label': 'Previous projects' }, h(Icon, { n: 'left' })),
             h('ul', Object.assign({ className: 'track', ref: trackRef, onScroll: onScroll, style: { listStyle: 'none' } }, dragProps),
@@ -1238,7 +1260,7 @@
                     h('span', { className: 'badge' + (it.demo ? ' demo' : '') }, it.badge))
                 )))
             ),
-            h('button', { type: 'button', className: 'car-btn next', onClick: () => go(1), disabled: atEnd(), 'aria-label': 'Next projects' }, h(Icon, { n: 'right' })),
+            h('button', { type: 'button', className: 'car-btn next', onClick: () => go(1), disabled: end, 'aria-label': 'Next projects' }, h(Icon, { n: 'right' })),
             h('p', { className: 'car-count', 'aria-live': 'polite' }, h('b', null, (cur + 1) + ' / ' + items.length), ' projects')
           ),
           h(ProjectDetail, { item: items[sel], full: full, setFull: setFull, openBox: openBox }),
@@ -1252,6 +1274,7 @@
     function CaseBlocks(props) {
       const openBox = props.openBox;
       return props.blocks.map((b, i) => {
+        if (!b) return null;
         if (b.t === 'h') return h('h4', { className: 'cs-h', key: i }, b.v);
         if (b.t === 'sub') return h('h5', { className: 'cs-sub', key: i }, b.v);
         if (b.t === 'p') return h('p', { className: 'cs-p', key: i }, b.v);
@@ -1424,7 +1447,7 @@
             ),
             h('div', null,
               h('div', { className: 'me-text' },
-                h('p', null, 'I\'m a ', h('strong', null, 'Bachelor of Science in Information Technology'), ' student at STI College SJDM, and I build ', h('strong', null, 'automation systems designed for small businesses'), ': CRM setups in GoHighLevel, and workflows that connect the tools a team already uses.'),
+                h('p', null, 'I\'m a graduating ', h('strong', null, 'Bachelor of Science in Information Technology'), ' student at STI College SJDM. Alongside my studies I\'ve done admin work as a city scholar and managed social media for a demolition and excavation company, which is where I saw what actually breaks in a small business\'s day.'),
                 h('p', null, 'Most of my work comes down to finding the part of someone\'s day that runs on remembering, and handing it to a system instead. I pay attention to the small decisions that keep it feeling human: knowing when a sequence should stop, and what a message should sound like when it does send.'),
                 h('p', null, 'I\'m taking on my ', h('strong', null, 'first freelance automation clients'), ' now, and I\'m happy to start with a single workflow so you can see how I work.')),
               h('div', { className: 'me-cols' },
@@ -1608,9 +1631,20 @@
         // smooth scrolling
         let lenis = null;
         if (window.Lenis) {
-          lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true, anchors: true });
+          lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true });
           window.__lenis = lenis;
         }
+        // in-page links glide with smooth scrolling
+        const onAnchor = (e) => {
+          const a = e.target.closest && e.target.closest('a[href^="#"]');
+          if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+          const id = a.getAttribute('href');
+          if (id === '#home') { e.preventDefault(); scrollToTarget(0); return; }
+          const el = id.length > 1 && document.querySelector(id);
+          if (!el) return;
+          e.preventDefault(); scrollToTarget(el);
+        };
+        if (lenis) document.addEventListener('click', onAnchor);
         // parallax
         let raf;
         const frame = (t) => {
@@ -1631,7 +1665,7 @@
         };
         raf = requestAnimationFrame(frame);
         const intro = setTimeout(() => root.classList.remove('intro'), 5000);
-        return () => { cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); clearTimeout(intro); if (lenis) { lenis.destroy(); window.__lenis = null; } };
+        return () => { cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); clearTimeout(intro); document.removeEventListener('click', onAnchor); if (lenis) { lenis.destroy(); window.__lenis = null; } };
       }, []);
     }
 
