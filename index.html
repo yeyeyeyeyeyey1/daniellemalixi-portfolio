@@ -48,6 +48,20 @@
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
   <link href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@500,600&display=swap" rel="stylesheet" />
 
+  <!-- Motion flags are set before the first paint so nothing flashes.
+       "motion": animations on (off for prefers-reduced-motion).
+       "intro":  the hello screen will play, so the hero waits for it. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !('IntersectionObserver' in window)) return;
+      d.classList.add('motion');
+      try { if (sessionStorage.getItem('dm-intro') !== '1') d.classList.add('intro'); } catch (e) { d.classList.add('intro'); }
+    })();
+  </script>
+  <!-- Lenis smooth scrolling (MIT, darkroom.engineering), the engine locomotive-scroll v5 is built on -->
+  <script src="vendor/lenis.min.js"></script>
   <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
 
@@ -110,7 +124,7 @@
     .glow.b { width: 680px; height: 420px; left: -260px; top: 120%; background: linear-gradient(120deg, #1D4ED8, #60A5FA); }
 
     /* ===== PRELOADER ===== */
-    .preloader { position: fixed; inset: 0; z-index: 400; background: #000; display: grid; place-items: center; transition: transform .8s var(--ease) .15s; }
+    .preloader { position: fixed; inset: 0; z-index: 400; background: #000; display: grid; place-items: center; transition: transform .8s var(--ease) .2s; }
     .preloader.out { transform: translateY(-100%); }
     .preloader p { display: flex; align-items: center; gap: .7rem; font-family: var(--display); font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 500; color: #fff; opacity: .85; }
     .preloader p::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
@@ -448,6 +462,33 @@
     .fallback h1 { font-size: 2.6rem; line-height: 1.05; letter-spacing: -.04em; }
     .fallback p { color: var(--muted); margin-top: 1rem; }
     .fallback a { color: var(--blue-2); }
+
+    /* ===== MOTION (only when html.motion is set) ===== */
+    /* Lenis */
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+    .lenis.lenis-stopped { overflow: hidden; }
+    /* entrances, like framer-motion's whileInView: fade and rise once */
+    .motion [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); transition-delay: var(--d, 0s); }
+    .motion [data-reveal][data-shown] { opacity: 1; transform: none; }
+    .motion.intro .hero [data-reveal] { transition-delay: calc(2.3s + var(--d, 0s)); }
+    /* nav items fade in one after another */
+    .motion .nav-inner > .logo, .motion .nav-links > li, .motion .menu-btn { opacity: 0; animation: navIn .6s ease forwards; animation-delay: calc(var(--intro-delay, .1s) + var(--i, 0) * .12s); }
+    .motion.intro { --intro-delay: 2.2s; }
+    @keyframes navIn { to { opacity: 1; } }
+    @media (max-width: 760px) { .motion .nav-links > li { animation: none; opacity: 1; } }
+    /* parallax uses the separate "translate" property so it never fights the entrance transform */
+    [data-speed], [data-speed-x] { will-change: translate; }
+    /* carousel drag with the mouse */
+    @media (pointer: fine) { .track { cursor: grab; } }
+    .track.dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; }
+    .track.dragging .pcard { pointer-events: none; }
+    /* hello screen with the curved exit */
+    .preloader { background: transparent; }
+    .preloader svg.curtain { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% + 300px); }
+    .preloader svg.curtain path { fill: #000; }
+    .preloader p { position: relative; z-index: 1; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -887,6 +928,16 @@
     }
 
     const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionOn = () => document.documentElement.classList.contains('motion');
+    // Stagger helper for entrance animations: rv(2) -> starts 0.2s after the first.
+    const rv = (i, step) => ({ 'data-reveal': '', style: { '--d': ((i || 0) * (step || .1)).toFixed(2) + 's' } });
+    // Locks page scrolling for menus and dialogs, and pauses smooth scrolling.
+    let locks = 0;
+    function lockScroll(on) {
+      locks = Math.max(0, locks + (on ? 1 : -1));
+      document.body.style.overflow = locks ? 'hidden' : '';
+      const l = window.__lenis; if (l) { locks ? l.stop() : l.start(); }
+    }
     const listJoin = (arr) => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
 
     // Every "Email me" button opens the email dialog: mailto links do
@@ -908,7 +959,7 @@
     }
 
     function Head(p) {
-      return h('div', { className: p.center ? 'center' : null },
+      return h('div', Object.assign({ className: p.center ? 'center' : null, 'data-speed': '.06' }, rv(0)),
         h('span', { className: 'kicker text-gradient' }, p.kicker),
         h('h2', { className: 'h2', id: p.id }, p.title, p.accent ? h(F, null, ' ', h('span', { className: 'display text-gradient' }, p.accent)) : null),
         p.sub ? h('p', { className: 'sub' }, p.sub) : null
@@ -921,19 +972,38 @@
     const HELLOS = ['Hello', 'Kumusta', 'Hola', 'Bonjour', 'Ciao', 'こんにちは', 'Hallo'];
     function Preloader() {
       const seen = (() => { try { return sessionStorage.getItem('dm-intro') === '1'; } catch (e) { return false; } })();
-      const [show, setShow] = useState(!seen && !reduceMotion());
+      const [show, setShow] = useState(!seen && motionOn());
       const [i, setI] = useState(0);
       const [out, setOut] = useState(false);
+      const [curve, setCurve] = useState(300);
+      const [dim] = useState({ w: window.innerWidth, h: window.innerHeight });
       useEffect(() => {
         if (!show) return;
         try { sessionStorage.setItem('dm-intro', '1'); } catch (e) {}
-        if (i < HELLOS.length - 1) { const t = setTimeout(() => setI(i + 1), i === 0 ? 450 : 140); return () => clearTimeout(t); }
-        const t1 = setTimeout(() => setOut(true), 350);
-        const t2 = setTimeout(() => setShow(false), 1350);
-        return () => { clearTimeout(t1); clearTimeout(t2); };
+        if (i < HELLOS.length - 1) { const t = setTimeout(() => setI(i + 1), i === 0 ? 650 : 150); return () => clearTimeout(t); }
+        const t1 = setTimeout(() => setOut(true), 300);
+        return () => clearTimeout(t1);
       }, [i, show]);
+      // On exit the curtain slides up while its curved bottom edge flattens.
+      useEffect(() => {
+        if (!out) return;
+        let raf, start;
+        const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const tick = (now) => {
+          if (!start) start = now;
+          const t = Math.min(1, (now - start - 200) / 800);
+          if (t > 0) setCurve(300 * (1 - ease(t)));
+          if (t < 1) raf = requestAnimationFrame(tick); else setShow(false);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+      }, [out]);
       if (!show) return null;
-      return h('div', { className: 'preloader' + (out ? ' out' : ''), 'aria-hidden': 'true' }, h('p', null, HELLOS[i]));
+      const w = dim.w, hh = dim.h;
+      const d = 'M0 0 L' + w + ' 0 L' + w + ' ' + hh + ' Q' + (w / 2) + ' ' + (hh + curve) + ' 0 ' + hh + ' L0 0';
+      return h('div', { className: 'preloader' + (out ? ' out' : ''), 'aria-hidden': 'true' },
+        h('svg', { className: 'curtain', viewBox: '0 0 ' + w + ' ' + (hh + 300), preserveAspectRatio: 'none' }, h('path', { d: d })),
+        h('p', { style: { opacity: out ? 0 : .85, transition: 'opacity .3s ease' } }, HELLOS[i]));
     }
 
     /* ============================================================
@@ -957,17 +1027,17 @@
         if (!open) return;
         const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
         document.addEventListener('keydown', onKey);
-        document.body.style.overflow = 'hidden';
-        return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+        lockScroll(true);
+        return () => { document.removeEventListener('keydown', onKey); lockScroll(false); };
       }, [open]);
       return h('header', { className: 'nav' + (scrolled ? ' scrolled' : '') },
         h('nav', { className: 'nav-inner', 'aria-label': 'Main' },
-          h('a', { href: '#home', className: 'logo', 'aria-label': 'Danielle Malixi, back to top' }, h(LogoMark), h('span', null, 'danielle')),
-          h('ul', { className: 'nav-links' + (open ? ' open' : ''), id: 'nav-menu' },
-            NAV.map(([id, label]) => h('li', { key: id },
+          h('a', { href: '#home', className: 'logo', 'aria-label': 'Danielle Malixi, back to top', style: { '--i': 0 } }, h(LogoMark), h('span', null, 'danielle')),
+          h('ul', { className: 'nav-links' + (open ? ' open' : ''), id: 'nav-menu', 'data-lenis-prevent': '' },
+            NAV.map(([id, label], i) => h('li', { key: id, style: { '--i': i + 1 } },
               h('a', { href: '#' + id, className: active === id ? 'active' : '', 'aria-current': active === id ? 'true' : null, onClick: () => setOpen(false) }, label)))
           ),
-          h('button', { type: 'button', className: 'menu-btn', 'aria-expanded': open, 'aria-controls': 'nav-menu', 'aria-label': open ? 'Close menu' : 'Open menu', onClick: () => setOpen(!open) },
+          h('button', { type: 'button', className: 'menu-btn', style: { '--i': 1 }, 'aria-expanded': open, 'aria-controls': 'nav-menu', 'aria-label': open ? 'Close menu' : 'Open menu', onClick: () => setOpen(!open) },
             h(Icon, { n: open ? 'x' : 'menu' }))
         )
       );
@@ -1032,15 +1102,15 @@
         h('div', { className: 'glow a', 'aria-hidden': 'true' }),
         h('div', { className: 'wrap' },
           h('div', null,
-            h('ul', { className: 'pills', 'aria-label': 'Main tools' }, ['gohighlevel', 'zapier', 'make', 'n8n', 'apps script'].map(t => h('li', { key: t, className: 'pill' }, t))),
-            h('h1', { id: 'hero-title' }, 'Hello, I\'m', h('br'), h('span', { className: 'name text-gradient' }, 'Danielle.')),
-            h('p', { className: 'hero-sub' }, 'An AI automation and GoHighLevel specialist. I build lead systems that answer every lead in under a minute, with follow-ups that run themselves and stop the moment the customer replies.'),
-            h('div', { className: 'hero-actions' },
+            h('ul', Object.assign({ className: 'pills', 'aria-label': 'Main tools', 'data-speed-x': '.09' }, rv(0)), ['gohighlevel', 'zapier', 'make', 'n8n', 'apps script'].map(t => h('li', { key: t, className: 'pill' }, t))),
+            h('h1', Object.assign({ id: 'hero-title', 'data-speed-x': '.06' }, rv(1)), 'Hello, I\'m', h('br'), h('span', { className: 'name text-gradient' }, 'Danielle.')),
+            h('p', Object.assign({ className: 'hero-sub', 'data-speed-x': '.06' }, rv(2)), 'An AI automation and GoHighLevel specialist. I build lead systems that answer every lead in under a minute, with follow-ups that run themselves and stop the moment the customer replies.'),
+            h('div', Object.assign({ className: 'hero-actions' }, rv(3)),
               h(CtaLink, { className: 'btn btn-primary btn-lg', label: BOOKING_URL ? 'Book a call' : 'Get in touch', icon: 'right' }),
               h('a', { href: '#projects', className: 'btn btn-outline btn-lg' }, 'See my work')
             )
           ),
-          h(AutomationMap)
+          h('div', Object.assign({ 'data-speed': '-.05' }, rv(2)), h(AutomationMap))
         ),
         h('div', { className: 'scroll-hint' + (scrolled ? ' hide' : ''), 'aria-hidden': 'true' }, 'Scroll to discover', h(Icon, { n: 'down' }))
       );
@@ -1059,11 +1129,11 @@
       return h('section', { id: 'about', className: 'section', 'aria-labelledby': 'about-title' },
         h('div', { className: 'wrap' },
           h('h2', { className: 'sr-only', id: 'about-title' }, 'About'),
-          h('p', { className: 'statement' },
+          h('p', Object.assign({ className: 'statement', 'data-speed': '.08' }, rv(0)),
             'I build ', h('a', { href: '#projects' }, 'GoHighLevel lead systems and workflow automations'),
             ' for small businesses and agencies, connecting the tools a team already uses with Zapier, Make, n8n and Google Apps Script. I\'m studying IT at STI College SJDM, and before automation I spent a few years in admin and social media work, which taught me what actually breaks in a small business\'s day.'),
           h('ul', { className: 'stats' },
-            ABOUT_STATS.map(s => h('li', { key: s.label }, h('b', { className: 'text-gradient' }, s.value), h('span', null, s.label))))
+            ABOUT_STATS.map((s, i) => h('li', Object.assign({ key: s.label }, rv(i + 1, .15)), h('b', { className: 'text-gradient' }, s.value), h('span', null, s.label))))
         )
       );
     }
@@ -1109,6 +1179,28 @@
         const slide = t.firstChild; const step = slide.getBoundingClientRect().width + 19;
         t.scrollBy({ left: d * step, behavior: reduceMotion() ? 'auto' : 'smooth' });
       };
+      // Drag the carousel with the mouse (touch already swipes natively).
+      const drag = useRef(null);
+      const dragProps = {
+        onPointerDown: (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          drag.current = { x: e.clientX, s: trackRef.current.scrollLeft, moved: false, id: e.pointerId };
+        },
+        onPointerMove: (e) => {
+          const d = drag.current, t = trackRef.current; if (!d || !t) return;
+          const dx = e.clientX - d.x;
+          if (!d.moved && Math.abs(dx) > 5) { d.moved = true; t.classList.add('dragging'); try { t.setPointerCapture(d.id); } catch (err) {} }
+          if (d.moved) t.scrollLeft = d.s - dx;
+        },
+        onPointerUp: () => {
+          const d = drag.current, t = trackRef.current; drag.current = null;
+          if (!d || !d.moved || !t) return;
+          t.classList.remove('dragging');
+          const slide = t.firstChild; const step = slide.getBoundingClientRect().width + 19;
+          t.scrollTo({ left: Math.round(t.scrollLeft / step) * step, behavior: reduceMotion() ? 'auto' : 'smooth' });
+        },
+      };
+      dragProps.onPointerCancel = dragProps.onPointerUp;
       const atEnd = () => { const t = trackRef.current; return t ? t.scrollLeft + t.clientWidth >= t.scrollWidth - 4 : false; };
       const [, force] = useState(0);
       useEffect(() => { const f = () => force(x => x + 1); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
@@ -1136,8 +1228,8 @@
             sub: 'Both builds run inside GoHighLevel or Google Workspace, so each one comes with screenshots and a full write-up. Pick a card to see the details.' }),
           h('div', { className: 'carousel' },
             h('button', { type: 'button', className: 'car-btn prev', onClick: () => go(-1), disabled: cur === 0, 'aria-label': 'Previous projects' }, h(Icon, { n: 'left' })),
-            h('ul', { className: 'track', ref: trackRef, onScroll: onScroll, style: { listStyle: 'none' } },
-              items.map((it, i) => h('li', { key: i, className: 'slide' },
+            h('ul', Object.assign({ className: 'track', ref: trackRef, onScroll: onScroll, style: { listStyle: 'none' } }, dragProps),
+              items.map((it, i) => h('li', Object.assign({ key: i, className: 'slide' }, rv(i, .12)),
                 h('button', Object.assign({ type: 'button', className: 'pcard', 'aria-pressed': sel === i, 'aria-controls': 'project-detail', onClick: () => choose(i) }, tilt),
                   media(it),
                   h('span', { className: 'glare', 'aria-hidden': 'true' }),
@@ -1150,7 +1242,7 @@
             h('p', { className: 'car-count', 'aria-live': 'polite' }, h('b', null, (cur + 1) + ' / ' + items.length), ' projects')
           ),
           h(ProjectDetail, { item: items[sel], full: full, setFull: setFull, openBox: openBox }),
-          h('p', { className: 'honest' }, h(Icon, { n: 'info' }),
+          h('p', Object.assign({ className: 'honest' }, rv(0)), h(Icon, { n: 'info' }),
             h('span', null, h('strong', null, 'To be clear: '), 'both automation builds are my own work and tested end to end, but neither has been used by a paying client yet. The GoHighLevel system is built for a made-up company.')),
           h(Demos)
         )
@@ -1182,7 +1274,7 @@
       const it = props.item, openBox = props.openBox;
       if (it.kind === 'design') {
         const items = DESIGNS.map(p => ({ src: p.src, cap: p.title + ', ' + p.category.replace(' · ', ', ') }));
-        return h('div', { className: 'detail', id: 'project-detail', role: 'region', 'aria-label': 'Project details' },
+        return h('div', { className: 'detail', 'data-reveal': '', id: 'project-detail', role: 'region', 'aria-label': 'Project details' },
           h('div', { style: { gridColumn: '1 / -1' } },
             h('span', { className: 'badge' }, 'Design'),
             h('h3', null, 'Social media designs'),
@@ -1195,7 +1287,7 @@
           ));
       }
       if (it.kind === 'sheets') {
-        return h('div', { className: 'detail', id: 'project-detail', role: 'region', 'aria-label': 'Project details' },
+        return h('div', { className: 'detail', 'data-reveal': '', id: 'project-detail', role: 'region', 'aria-label': 'Project details' },
           h('div', { style: { gridColumn: '1 / -1' } },
             h('span', { className: 'badge' }, 'Sheets'),
             h('h3', null, 'Spreadsheet work'),
@@ -1211,7 +1303,7 @@
       }
       const c = CASES[it.i];
       const gallery = [{ src: c.thumb, cap: c.title }].concat(c.gallery || []);
-      return h('div', { className: 'detail', id: 'project-detail', role: 'region', 'aria-label': 'Project details: ' + c.title },
+      return h('div', { className: 'detail', 'data-reveal': '', id: 'project-detail', role: 'region', 'aria-label': 'Project details: ' + c.title },
         h('div', null,
           h('span', { className: 'badge' + (c.demo ? ' demo' : '') }, c.kind),
           h('h3', null, c.title),
@@ -1254,7 +1346,7 @@
 
     function Demos() {
       if (TRY_IT.length === 0) {
-        return h('div', { className: 'demos-note', id: 'demos' },
+        return h('div', Object.assign({ className: 'demos-note', id: 'demos' }, rv(0)),
           h('div', null, h('b', null, 'Live demos you can run yourself are on the way.'),
             h('p', null, 'Until they\'re ready, I\'m happy to walk you through either build on a call.')),
           h(CtaLink, { className: 'btn btn-outline', label: 'Ask for a walkthrough' })
@@ -1280,30 +1372,30 @@
       return h('section', { id: 'services', className: 'section', 'aria-labelledby': 'services-title' },
         h('div', { className: 'wrap' },
           h('div', { className: 'svc-grid' },
-            h('div', { className: 'svc-intro' },
+            h('div', Object.assign({ className: 'svc-intro' }, rv(0)),
               h('h2', { id: 'services-title' }, 'Need more info?', h('br'), h('span', { className: 'display text-gradient' }, 'I got you.')),
               h('p', null, 'Here are the ways we can work together. If you have any questions, feel free to reach out.')
             ),
             SERVICES.slice(0, 2).map((s, i) => h(SvcCard, { s: s, i: i, key: i })),
             h(SvcCard, { s: SERVICES[2], i: 2 }),
-            h('div', { className: 'svc small' }, h(Icon, { n: 'check' }), h('h3', null, 'Fixed price, agreed first'), h('p', null, 'You get a written plan, a fixed price and a delivery date before I build anything.')),
-            h('div', { className: 'svc small' }, h(Icon, { n: 'layers' }), h('h3', null, 'Built in your accounts'), h('p', null, 'Everything lives in your tools, so you own it. You get a walkthrough video and plain-English notes.'))
+            h('div', Object.assign({ className: 'svc small' }, rv(3, .12)), h(Icon, { n: 'check' }), h('h3', null, 'Fixed price, agreed first'), h('p', null, 'You get a written plan, a fixed price and a delivery date before I build anything.')),
+            h('div', Object.assign({ className: 'svc small' }, rv(4, .12)), h(Icon, { n: 'layers' }), h('h3', null, 'Built in your accounts'), h('p', null, 'Everything lives in your tools, so you own it. You get a walkthrough video and plain-English notes.'))
           ),
-          h('div', { className: 'starter' },
+          h('div', Object.assign({ className: 'starter' }, rv(0)),
             h('p', null, h('strong', null, 'I\'m taking my first clients at starter rates. '),
               'In return, I\'ll ask for an honest review and permission to share the results, with your name left out if you prefer.'),
             h(CtaLink, { className: 'btn btn-primary', label: 'Get in touch', icon: 'right' })
           ),
           h('div', { id: 'process', style: { marginTop: '6rem' } },
             h(Head, { kicker: 'Process', title: 'Four steps,', accent: 'no surprises.', sub: 'You know what you\'re getting and what it costs before I build anything.' }),
-            h('ol', { className: 'steps' }, STEPS.map((s, i) => h('li', { key: i, className: 'step' }, h('h3', null, s.t), h('p', null, s.d))))
+            h('ol', { className: 'steps' }, STEPS.map((s, i) => h('li', Object.assign({ key: i, className: 'step' }, rv(i, .12)), h('h3', null, s.t), h('p', null, s.d))))
           )
         )
       );
     }
     function SvcCard(p) {
       const s = p.s;
-      return h('article', { className: 'svc' },
+      return h('article', Object.assign({ className: 'svc' }, rv(p.i + 1, .12)),
         h(Icon, { n: SVC_ICONS[p.i] }),
         h('h3', null, s.name, s.flag ? h('span', { className: 'badge demo' }, s.flag) : null),
         h('p', { className: 'for' }, s.forWho),
@@ -1320,7 +1412,7 @@
       return h('section', { id: 'background', className: 'section', 'aria-labelledby': 'bg-title' },
         h('div', { className: 'wrap' },
           h(Head, { kicker: 'Background', id: 'bg-title', title: 'The person', accent: 'behind the builds.' }),
-          h('div', { className: 'me' },
+          h('div', Object.assign({ className: 'me' }, rv(0)),
             h('div', { className: 'me-side' },
               h('div', { className: 'me-photo' }, h('img', { src: 'profile.jpg?v=4', alt: 'Portrait of Danielle Angelo Malixi', width: 300, height: 300, loading: 'lazy' })),
               h('dl', { className: 'facts' },
@@ -1359,7 +1451,7 @@
       return h('section', { id: 'faq', className: 'section', 'aria-labelledby': 'faq-title' },
         h('div', { className: 'wrap' },
           h(Head, { kicker: 'FAQ', id: 'faq-title', title: 'Questions?', accent: 'Answered.' }),
-          h('div', { className: 'faq' }, FAQ.map((f, i) => h('details', { key: i },
+          h('div', { className: 'faq' }, FAQ.map((f, i) => h('details', Object.assign({ key: i }, rv(i, .07)),
             h('summary', null, f.q, h(Icon, { n: 'plus' })), h('div', { className: 'ans' }, f.a))))
         )
       );
@@ -1372,7 +1464,7 @@
     function Contact() {
       return h('section', { id: 'contact', className: 'section', 'aria-labelledby': 'contact-title' },
         h('div', { className: 'wrap' },
-          h('div', { className: 'contact-panel' },
+          h('div', Object.assign({ className: 'contact-panel' }, rv(0)),
             h('h2', { id: 'contact-title' }, 'Let\'s work ', h('span', { className: 'display text-gradient' }, 'together.')),
             h('p', null, 'I\'m available for freelance automation work. Tell me what keeps slipping through and I\'ll reply with how I\'d automate it and what it would cost, within 1 business day.'),
             h('div', { className: 'hero-actions' },
@@ -1418,7 +1510,7 @@
       const ref = useRef(null), closeRef = useRef(null);
       useEffect(() => {
         if (closeRef.current) closeRef.current.focus();
-        const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        lockScroll(true);
         const onKey = (e) => {
           if (e.key === 'Escape') { e.preventDefault(); close(); }
           else if (e.key === 'ArrowRight') step(1);
@@ -1431,10 +1523,10 @@
           }
         };
         document.addEventListener('keydown', onKey);
-        return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+        return () => { document.removeEventListener('keydown', onKey); lockScroll(false); };
       }, []);
       const item = box.items[box.i];
-      return h('div', { className: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Image viewer', ref: ref, onClick: close },
+      return h('div', { className: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Image viewer', ref: ref, onClick: close, 'data-lenis-prevent': '' },
         h('button', { ref: closeRef, className: 'round-btn modal-close', onClick: close, 'aria-label': 'Close image viewer' }, h(Icon, { n: 'x' })),
         box.items.length > 1 && h('button', { className: 'round-btn modal-nav prev', 'aria-label': 'Previous image', onClick: (e) => { e.stopPropagation(); step(-1); } }, h(Icon, { n: 'left' })),
         box.items.length > 1 && h('button', { className: 'round-btn modal-nav next', 'aria-label': 'Next image', onClick: (e) => { e.stopPropagation(); step(1); } }, h(Icon, { n: 'right' })),
@@ -1463,7 +1555,7 @@
       const [status, setStatus] = useState('');
       useEffect(() => {
         if (firstRef.current) firstRef.current.focus();
-        const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        lockScroll(true);
         const onKey = (e) => {
           if (e.key === 'Escape') { e.preventDefault(); props.close(); }
           else if (e.key === 'Tab' && ref.current) {
@@ -1474,10 +1566,10 @@
           }
         };
         document.addEventListener('keydown', onKey);
-        return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+        return () => { document.removeEventListener('keydown', onKey); lockScroll(false); };
       }, []);
       const copy = () => copyText(EMAIL).then(() => setStatus('Copied ' + EMAIL), () => setStatus('Couldn\'t copy. Select the address above instead.'));
-      return h('div', { className: 'mail-modal', onClick: props.close },
+      return h('div', { className: 'mail-modal', onClick: props.close, 'data-lenis-prevent': '' },
         h('div', { className: 'mail-box', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'mail-title', 'aria-describedby': 'mail-desc', ref: ref, onClick: e => e.stopPropagation() },
           h('button', { type: 'button', className: 'round-btn mail-x', onClick: props.close, 'aria-label': 'Close' }, h(Icon, { n: 'x' })),
           h('h2', { id: 'mail-title' }, 'Get in touch'),
@@ -1494,7 +1586,57 @@
     /* ============================================================
        APP
        ============================================================ */
+    /* ============================================================
+       MOTION ENGINE
+       Smooth scrolling (Lenis), parallax ([data-speed] moves with the
+       page, [data-speed-x] drifts sideways as you scroll) and one-time
+       entrance animations ([data-reveal]). Skipped for reduced motion.
+       ============================================================ */
+    function useMotion() {
+      useEffect(() => {
+        if (!motionOn()) return;
+        const root = document.documentElement;
+        // entrances
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(en => { if (en.isIntersecting) { en.target.setAttribute('data-shown', ''); io.unobserve(en.target); } });
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+        const watch = () => document.querySelectorAll('[data-reveal]:not([data-shown])').forEach(el => io.observe(el));
+        watch();
+        const mo = new MutationObserver(watch);
+        mo.observe(document.getElementById('root'), { childList: true, subtree: true });
+
+        // smooth scrolling
+        let lenis = null;
+        if (window.Lenis) {
+          lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true, anchors: true });
+          window.__lenis = lenis;
+        }
+        // parallax
+        let raf;
+        const frame = (t) => {
+          if (lenis) lenis.raf(t);
+          const vh = window.innerHeight, y = window.scrollY;
+          if (window.innerWidth > 760) {
+            document.querySelectorAll('[data-speed-x]').forEach(el => {
+              el.style.translate = (y * parseFloat(el.dataset.speedX)).toFixed(1) + 'px 0';
+            });
+            document.querySelectorAll('[data-speed]').forEach(el => {
+              const r = el.parentElement.getBoundingClientRect();
+              if (r.bottom < -200 || r.top > vh + 200) return;
+              const off = (r.top + r.height / 2 - vh / 2) * -parseFloat(el.dataset.speed);
+              el.style.translate = '0 ' + off.toFixed(1) + 'px';
+            });
+          }
+          raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+        const intro = setTimeout(() => root.classList.remove('intro'), 5000);
+        return () => { cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); clearTimeout(intro); if (lenis) { lenis.destroy(); window.__lenis = null; } };
+      }, []);
+    }
+
     function App() {
+      useMotion();
       const [box, setBox] = useState(null);
       const [mail, setMail] = useState(false);
       const lastTrigger = useRef(null), mailTrigger = useRef(null);
