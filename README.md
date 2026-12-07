@@ -6,10 +6,13 @@ Portfolio for GoHighLevel lead systems and workflow automation (Zapier, Make, n8
 
 ## What's on the page
 
-- **Services**: three ways to work together, with starter rates
-- **Try it yourself**: live automations visitors can run (add them to `TRY_IT` in `index.html`; empty shows a "coming soon" panel)
-- **Builds explained**: the GoHighLevel lead system (demo for a fictional company) and Snip to Document (Apps Script + Gemini)
-- Process, FAQ, about, skills, design and spreadsheet samples, contact
+In order: hero (with the lead-workflow card from the demo build), the tools strip, then
+
+1. **Work**: the GoHighLevel lead system (demo for a fictional company) and Snip to Document (Apps Script + Gemini), each with a problem / build / result summary and the full write-up behind "Read the full case study". Live demos from `TRY_IT` appear under them; while it's empty, a small "being built" strip shows and the "Try it" nav link is hidden.
+2. **Services**: three ways to work together, with starter rates
+3. **Process**: four steps
+4. **About**: bio, quick facts, a condensed background timeline, toolkit and certifications, and a drawer with the design and spreadsheet samples
+5. **FAQ** and **Contact**
 
 ## How it's built
 
@@ -23,7 +26,7 @@ Settings are at the top of the script in `index.html`:
 - `TRY_IT`: your live demos. There's a commented example entry right above it.
 - `SERVICES[].price`: leave as `''` to show "Starter rate · quoted after a short call", or set a price like `'From $150'`.
 
-Content lives in the arrays below the settings: `TRY_IT`, `SERVICES`, `STEPS`, `FAQ`, `EXPERIENCE`, `CASES`, `DESIGNS`, `SPREADSHEETS` and `SOCIAL`.
+Content lives in the arrays below the settings: `TRY_IT`, `SERVICES`, `STEPS`, `FAQ`, `EXPERIENCE` / `EDUCATION` (the `short` line shows in the background timeline), `TOOLS`, `CERTS`, `CASES` (`pbr` and `gallery` drive the case-study cards), `DESIGNS`, `SPREADSHEETS` and `SOCIAL`. The hero workflow card is `HERO_FLOW`.
 
 ## Other files
 
