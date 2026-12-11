@@ -142,7 +142,7 @@
     .nav-links a { font-size: .92rem; text-transform: lowercase; color: var(--muted); text-decoration: none; transition: color .2s ease; }
     .nav-links a:hover, .nav-links a.active { color: #fff; }
     .nav-links a.active { text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 6px; text-decoration-thickness: 2px; }
-    .menu-btn { display: none; background: none; border: 0; padding: .5rem; cursor: pointer; border-radius: var(--r); }
+    .menu-btn { display: none; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; background: none; border: 0; padding: .5rem; cursor: pointer; border-radius: var(--r); }
     .menu-btn svg { width: 26px; height: 26px; }
     @media (max-width: 760px) {
       .nav-inner { padding: 1.1rem 1.25rem; }
@@ -156,7 +156,7 @@
     /* ===== BUTTONS ===== */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
-      height: 2.6rem; padding: 0 1.1rem; border-radius: 6px; border: 1px solid transparent;
+      height: 2.75rem; padding: 0 1.1rem; border-radius: 6px; border: 1px solid transparent;
       font-size: .92rem; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap;
       transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
     }
@@ -247,9 +247,13 @@
     }
     .pcard .cap b { display: block; font-weight: 600; font-size: 1rem; letter-spacing: -.02em; }
     .pcard .cap span { display: block; font-size: .85rem; color: var(--muted); letter-spacing: -.02em; }
-    .badge { flex-shrink: 0; font-size: .72rem; font-weight: 600; padding: .25rem .55rem; border-radius: 999px; border: 1px solid var(--line-2); color: #fff; background: rgba(0,0,0,.4); }
+    .badge { flex-shrink: 0; font-size: .75rem; font-weight: 600; padding: .25rem .55rem; border-radius: 999px; border: 1px solid var(--line-2); color: #fff; background: rgba(0,0,0,.4); }
+    @media (max-width: 560px) {
+      .pcard .cap { position: static; background: #0A0A0A; backdrop-filter: none; -webkit-backdrop-filter: none; padding: .8rem .95rem; }
+      .pcard .cap span { font-size: .8rem; }
+    }
     .badge.demo { border-color: rgba(96,165,250,.6); color: var(--blue-2); }
-    .car-btn { position: absolute; top: calc(50% - 1.6rem); transform: translateY(-50%); width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(0,0,0,.75); display: grid; place-items: center; cursor: pointer; z-index: 2; transition: background-color .2s ease, opacity .2s ease; }
+    .car-btn { position: absolute; top: calc(50% - 1.6rem); transform: translateY(-50%); width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(0,0,0,.75); display: grid; place-items: center; cursor: pointer; z-index: 2; transition: background-color .2s ease, opacity .2s ease; }
     .car-btn:hover { background: #1A1A1A; }
     .car-btn[disabled] { opacity: .35; cursor: default; }
     .car-btn svg { width: 16px; height: 16px; }
@@ -271,6 +275,12 @@
     .mini-stats li { border: 1px solid var(--line); border-radius: 10px; padding: 1rem; background: rgba(0,0,0,.4); }
     .mini-stats b { display: block; font-family: var(--display); font-weight: 600; font-size: 1.5rem; line-height: 1.1; }
     .mini-stats span { font-size: .8rem; color: var(--muted); line-height: 1.3; display: block; margin-top: .25rem; }
+    @media (max-width: 560px) {
+      .mini-stats { grid-template-columns: 1fr; gap: .5rem; }
+      .mini-stats li { display: flex; align-items: baseline; gap: .75rem; padding: .85rem 1rem; }
+      .mini-stats b { font-size: 1.35rem; white-space: nowrap; }
+      .mini-stats span { margin-top: 0; font-size: .9rem; }
+    }
     .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.2rem; list-style: none; }
     .tags li { font-size: .75rem; padding: .3rem .65rem; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
     .detail-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.6rem; }
@@ -279,6 +289,36 @@
     .shots .img-btn { border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
     .shots .img-btn:hover { border-color: var(--blue); }
     .shots img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; background: #fff; }
+    /* project "How it works" diagram */
+    .flow { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 2rem; }
+    .flow-title { margin-bottom: 1.2rem; }
+    .flow-steps { list-style: none; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.6rem; position: relative; }
+    .flow-step { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; padding: 1rem; border: 1px solid var(--line-2); border-radius: 12px; background: #0A0A0A; min-width: 0; }
+    .flow-step i { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: rgba(96,165,250,.14); color: var(--blue); font-style: normal; margin-bottom: .3rem; }
+    .flow-step i svg { width: 17px; height: 17px; }
+    .flow-txt { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+    .flow-step b { font-weight: 600; font-size: .9rem; line-height: 1.25; letter-spacing: -.01em; }
+    .flow-step small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+    .flow-num { position: absolute; top: .7rem; right: .8rem; font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .flow-step.hub { border-color: rgba(96,165,250,.6); box-shadow: 0 0 0 4px rgba(96,165,250,.08), 0 0 40px -14px rgba(96,165,250,.7); }
+    .flow-step.hub i { background: var(--blue); color: #000; }
+    /* connector + travelling pulse between steps */
+    .flow-step:not(:last-child)::after { content: ''; position: absolute; top: 2rem; left: 100%; width: 1.6rem; height: 2px; background: rgba(255,255,255,.16); }
+    .flow-step:not(:last-child)::before { content: ''; position: absolute; top: calc(2rem - 2px); left: 100%; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 8px var(--blue); z-index: 1; animation: hop 2.4s linear infinite; animation-delay: calc(var(--d, 0) * .4s); }
+    .flow-step:nth-child(2) { --d: 1; } .flow-step:nth-child(3) { --d: 2; } .flow-step:nth-child(4) { --d: 3; } .flow-step:nth-child(5) { --d: 4; } .flow-step:nth-child(6) { --d: 5; }
+    @keyframes hop { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 40% { transform: translateX(calc(1.6rem - 6px)); opacity: 1; } 50%, 100% { transform: translateX(calc(1.6rem - 6px)); opacity: 0; } }
+    @media (max-width: 1000px) and (min-width: 641px) {
+      .flow-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .flow-step:nth-child(3n)::after, .flow-step:nth-child(3n)::before { display: none; }
+    }
+    @media (max-width: 640px) {
+      .flow-steps { grid-template-columns: 1fr; gap: 1.1rem; }
+      .flow-step { flex-direction: row; align-items: center; gap: .8rem; padding: .8rem .95rem; }
+      .flow-step i { margin-bottom: 0; flex-shrink: 0; }
+      .flow-step::after { top: 100% !important; left: 1.95rem !important; width: 2px !important; height: 1.1rem !important; }
+      .flow-step::before { display: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) { .flow-step::before { animation: none; display: none; } }
     .detail .full { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 2.2rem; }
     .full-inner { max-width: 46rem; }
     @media (max-width: 900px) { .detail { grid-template-columns: 1fr; padding: 1.6rem 1.25rem; } }
@@ -331,14 +371,14 @@
 
     /* ===== SERVICES ===== */
     .svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; align-items: stretch; }
-    .svc-intro { padding: 1.5rem 1.5rem 1.5rem 0; display: flex; flex-direction: column; justify-content: center; }
+    .svc-intro { padding: 1.5rem 1.5rem 1.5rem 0; display: flex; flex-direction: column; justify-content: flex-start; }
     .svc-intro h2 { font-size: clamp(2rem, 3.2vw, 2.4rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.15; }
     .svc-intro p { margin-top: .6rem; color: var(--muted); letter-spacing: -.02em; }
     .svc { border-radius: 8px; background: var(--card); padding: 2.6rem 2.4rem; display: flex; flex-direction: column; backdrop-filter: blur(6px); transition: transform .3s ease, background-color .3s ease; }
     .svc:hover { transform: translateY(-2px); background: var(--card-2); }
     .svc > svg { width: 22px; height: 22px; color: var(--blue); margin-bottom: 1.4rem; }
     .svc h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
-    .svc h3 .badge { font-size: .68rem; }
+    .svc h3 .badge { font-size: .75rem; }
     .svc .for { margin-top: .5rem; color: var(--muted); letter-spacing: -.02em; }
     .svc ul { list-style: none; display: grid; gap: .45rem; margin: 1.2rem 0 1.4rem; flex: 1; }
     .svc li { position: relative; padding-left: 1.3rem; font-size: .92rem; color: #D4D4D8; }
@@ -387,6 +427,11 @@
     .kit dt { font-size: .85rem; font-weight: 600; }
     .kit dd { margin-top: .35rem; }
     .kit ul { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; }
+    .kit-more { display: none; }
+    @media (max-width: 640px) {
+      .kit.collapsed > div:nth-child(n+3) { display: none; }
+      .kit-more { display: inline-flex; margin-top: 1rem; }
+    }
     .kit li { font-size: .75rem; padding: .28rem .6rem; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
     @media (max-width: 900px) {
       .me { grid-template-columns: 1fr; gap: 2.4rem; }
@@ -413,7 +458,7 @@
     .contact-panel > p { margin-top: .8rem; color: var(--muted); max-width: 36rem; font-size: clamp(1rem, 1.3vw, 1.15rem); letter-spacing: -.02em; }
     .contact-panel .hero-actions { justify-content: center; }
     .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 2rem; list-style: none; }
-    .socials a { display: inline-flex; align-items: center; gap: .5rem; height: 2.4rem; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-2); text-decoration: none; font-size: .88rem; color: #E4E4E7; transition: background-color .2s ease, border-color .2s ease; }
+    .socials a { display: inline-flex; align-items: center; gap: .5rem; height: 2.75rem; padding: 0 .95rem; border-radius: 999px; border: 1px solid var(--line-2); text-decoration: none; font-size: .88rem; color: #E4E4E7; transition: background-color .2s ease, border-color .2s ease; }
     .socials a:hover { background: var(--card-2); border-color: var(--blue); }
     .socials svg { width: 15px; height: 15px; color: var(--blue); }
     @media (max-width: 640px) { .contact-panel { padding: 4rem 1.25rem; } }
@@ -695,6 +740,14 @@
           { src: 'ghl-08-whats-included-a.jpg?v=4', cap: 'Workflows 01 to 07' },
           { src: 'ghl-11-custom-values.jpg?v=4', cap: 'Every business detail lives in one place' },
         ],
+        diagram: [
+          { ico: 'form', t: 'Form or missed call', s: 'a new lead comes in' },
+          { ico: 'zap', t: 'GoHighLevel', s: '9 workflows run', hub: true },
+          { ico: 'chat', t: 'Text and email', s: 'sent in under a minute' },
+          { ico: 'bell', t: 'Owner alerted', s: 'on their phone' },
+          { ico: 'clock', t: 'Follow-ups', s: 'for 8 days' },
+          { ico: 'check', t: 'Customer replies', s: 'everything stops' },
+        ],
         pbr: [
           ['Problem', 'A lead fills out the form while the owner is on a job. By the time they call back, the customer has booked someone else.'],
           ['Build', '9 GoHighLevel workflows, a landing page, a booking calendar and a pipeline, all driven by one set of business details.'],
@@ -808,6 +861,13 @@
           { src: 'snip-03-upload.jpg?v=4', cap: '2. Upload the snip into the book\'s folder in Drive' },
           { src: 'snip-05-transcripts-folder.jpg?v=4', cap: '3. The Google Doc is created automatically' },
         ],
+        diagram: [
+          { ico: 'image', t: 'Book page photo', s: 'snapped or scanned' },
+          { ico: 'folder', t: 'Drive folder', s: 'dropped in' },
+          { ico: 'code', t: 'Apps Script', s: 'watches the folder', hub: true },
+          { ico: 'spark', t: 'Gemini vision', s: 'reads and cleans it' },
+          { ico: 'doc', t: 'Google Doc', s: 'formatted text, ~1 min' },
+        ],
         pbr: [
           ['Problem', 'Turning scanned pages into text meant retyping, or cleaning up broken columns, hyphenated words and stray page numbers.'],
           ['Build', 'A Google Apps Script that watches a Drive folder and sends each image to Gemini\'s vision API with a clean-up prompt.'],
@@ -868,6 +928,13 @@
           { src: 'rtr-04.jpg?v=1', cap: '2. The watcher edits it on its own and says DONE' },
           { src: 'rtr-05.jpg?v=1', cap: '3. The edit and the cover are waiting in CapCut' },
           { src: 'rtr-07.jpg?v=1', cap: '4. The cover title is real, editable text' },
+        ],
+        diagram: [
+          { ico: 'video', t: 'Raw video', s: 'saved to a folder' },
+          { ico: 'code', t: 'Python watcher', s: 'picks it up', hub: true },
+          { ico: 'wave', t: 'Clean and transcribe', s: 'audio to captions' },
+          { ico: 'scissors', t: 'Cut pauses', s: 'and add sounds' },
+          { ico: 'layers', t: 'CapCut project', s: 'every layer editable' },
         ],
         pbr: [
           ['Problem', 'Editing talking-head videos by hand means the same steps every time: cut pauses, add captions, sound effects, music, a cover and an end card.'],
@@ -941,6 +1008,14 @@
           { src: 'lead-04.jpg?v=1', cap: '3. Approve the ones worth contacting' },
           { src: 'lead-05.jpg?v=1', cap: '4. Claude applies in my browser after my yes' },
         ],
+        diagram: [
+          { ico: 'clock', t: 'Every evening', s: 'runs on its own' },
+          { ico: 'search', t: 'Search leads', s: 'job posts and businesses' },
+          { ico: 'spark', t: 'AI agent', s: 'scores fit, drafts message', hub: true },
+          { ico: 'sheet', t: 'Google Sheet', s: 'every lead logged' },
+          { ico: 'bell', t: 'Telegram alert', s: 'new leads ready' },
+          { ico: 'approve', t: 'I approve', s: 'nothing sends without me' },
+        ],
         pbr: [
           ['Problem', 'Finding freelance clients meant hours of searching job boards and maps, then writing a new message for each one.'],
           ['Build', 'A Python agent that searches for leads every day, scores why each one fits, drafts a message, logs it to a Google Sheet and alerts me on Telegram.'],
@@ -1009,7 +1084,14 @@
       zap: 'M13 2L4 14h7l-1 8 9-12h-7z', chat: 'M4 5h16v11H9l-5 4z', bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
       board: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z', wrench: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
       layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12',
-      check: 'M5 12l5 5 9-10', clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v5l3 2',
+      check: 'M5 12l5 5 9-10',
+      image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01', folder: 'M3 6h6l2 2h10v11H3z',
+      doc: 'M6 3h9l4 4v14H6zM15 3v4h4M9 13h7M9 17h5', spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
+      wave: 'M3 12h1M7 9v6M11 5v14M15 8v8M19 11v2', scissors: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.1 7.9L20 20M8.1 16.1L20 4',
+      video: 'M3 6h13v12H3zM16 10l5-3v10l-5-3', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5',
+      sheet: 'M4 4h16v16H4zM4 10h16M4 15h16M10 4v16', send: 'M22 2L11 13M22 2l-7 20-4-9-9-4z',
+      approve: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11l2 2 4-4',
+      clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v5l3 2',
     };
     function Icon(p) {
       return h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: p.w || 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true', focusable: 'false', className: p.className },
@@ -1092,6 +1174,14 @@
         const t1 = setTimeout(() => setOut(true), 300);
         return () => clearTimeout(t1);
       }, [i, show]);
+      // A tap, click, key press or scroll skips the rest of the hellos.
+      useEffect(() => {
+        if (!show || out) return;
+        const skip = () => { setOut(true); document.documentElement.classList.remove('intro'); };
+        const evs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+        evs.forEach(e => window.addEventListener(e, skip, { once: true, passive: true }));
+        return () => evs.forEach(e => window.removeEventListener(e, skip));
+      }, [show, out]);
       // On exit the curtain slides up while its curved bottom edge flattens.
       useEffect(() => {
         if (!out) return;
@@ -1370,6 +1460,20 @@
       });
     }
 
+    // "How it works" diagram for a project: steps left to right on wide
+    // screens, top to bottom on phones. The pulse turns off for reduced motion.
+    function FlowDiagram(props) {
+      const steps = props.steps;
+      const said = steps.map(x => x.t + ' (' + x.s + ')').join(', then ');
+      return h('figure', { className: 'flow' },
+        h('figcaption', { className: 'flow-title' }, h('span', { className: 'kicker text-gradient' }, 'How it works')),
+        h('ol', { className: 'flow-steps', style: { '--n': steps.length }, 'aria-label': 'How ' + props.title + ' works: ' + said },
+          steps.map((x, j) => h('li', { key: j, className: 'flow-step' + (x.hub ? ' hub' : ''), 'aria-hidden': 'true' },
+            h('span', { className: 'flow-num' }, j + 1),
+            h('i', null, h(Icon, { n: x.ico })),
+            h('span', { className: 'flow-txt' }, h('b', null, x.t), h('small', null, x.s))))));
+    }
+
     function ProjectDetail(props) {
       const it = props.item, openBox = props.openBox;
       const c = CASES[it.i];
@@ -1392,6 +1496,7 @@
             h('img', { src: g.src, alt: '', loading: 'lazy', decoding: 'async' })))),
           h('ul', { className: 'tags' }, c.tags.map((t, j) => h('li', { key: j }, t)))
         ),
+        c.diagram ? h(FlowDiagram, { steps: c.diagram, title: c.title }) : null,
         props.full ? h('div', { className: 'full', id: 'case-full' }, h('div', { className: 'full-inner' }, h(CaseBlocks, { blocks: c.blocks, openBox: openBox }))) : null
       );
     }
@@ -1480,6 +1585,7 @@
        ============================================================ */
     function Background() {
       const timeline = EXPERIENCE.concat(EDUCATION);
+      const [kitOpen, setKitOpen] = useState(false);
       return h('section', { id: 'background', className: 'section', 'aria-labelledby': 'bg-title' },
         h('div', { className: 'wrap' },
           h(Head, { kicker: 'Background', id: 'bg-title', title: 'The person', accent: 'behind the builds.' }),
@@ -1504,11 +1610,13 @@
                     h('span', { className: 'when' }, t.when.replace(' — ', ' to ')), h('b', null, t.title),
                     h('span', { className: 'where' }, t.where.replace(' · ', ', ')), h('p', null, t.short))))),
                 h('div', { className: 'box' }, h('h3', null, 'Toolkit and training'),
-                  h('dl', { className: 'kit' },
+                  h('dl', { className: 'kit' + (kitOpen ? '' : ' collapsed'), id: 'kit-list' },
                     TOOLS.map((t, i) => h('div', { key: i }, h('dt', null, t.group.replace(' & ', ' and ')),
                       h('dd', null, h('ul', null, t.items.map((x, j) => h('li', { key: j }, x[0])))))),
                     h('div', null, h('dt', null, 'Certifications and training'),
-                      h('dd', null, h('ul', null, CERTS.map((c, j) => h('li', { key: j }, c.name.replace(' — ', ', ')))))))))
+                      h('dd', null, h('ul', null, CERTS.map((c, j) => h('li', { key: j }, c.name.replace(' — ', ', '))))))),
+                  h('button', { type: 'button', className: 'btn btn-outline kit-more', 'aria-expanded': kitOpen, 'aria-controls': 'kit-list', onClick: () => setKitOpen(!kitOpen) },
+                    kitOpen ? 'Show less' : 'Show all tools and certifications', h(Icon, { n: kitOpen ? 'x' : 'down' }))))
             )
           )
         )
