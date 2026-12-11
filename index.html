@@ -238,9 +238,6 @@
     .pcard[aria-pressed="true"] { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
     .pcard .media { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #0B1A33, #1E3A8A); overflow: hidden; }
     .pcard .media img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-    .pcard .media.grid4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; background: #000; }
-    .pcard .media.grid4 img { object-position: top center; }
-    .pcard .media.sheetbg { display: grid; place-items: center; padding: 1.5rem; }
     .pcard .glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.14), transparent 55%); opacity: 0; transition: opacity .3s ease; }
     .pcard:hover .glare { opacity: 1; }
     .pcard .cap {
@@ -665,46 +662,6 @@
       { icon: '🎤', name: 'Stand & Deliver: Public Speaking Workshop' },
     ];
 
-    const DESIGNS = [
-      { src: 'design-flavor51.webp?v=5', w: 900, h: 900, title: 'Flavor 51 North', category: 'Burger Reviews · Restaurant Promo' },
-      { src: 'design-flavor51-shrimp.webp?v=5', w: 900, h: 900, title: 'Flavor 51 North', category: 'Shrimp Menu Feature · Food Ad' },
-      { src: 'design-addictions.webp?v=5', w: 900, h: 1600, title: 'My Addictions Boutique', category: 'Fashion Story · Glow in Yellow' },
-      { src: 'design-addictions-hoodie.webp?v=5', w: 900, h: 900, title: 'My Addictions Boutique', category: 'Cropped Hoodie · Product Feature' },
-      { src: 'design-ultrean.webp?v=5', w: 900, h: 1600, title: 'Ultrean Air Fryer', category: 'Product Ad · E-Commerce' },
-      { src: 'design-vitaboost.webp?v=5', w: 900, h: 1125, title: 'Vita-Boost Vitamin Drink', category: 'Flash Sale · Promotional Post' },
-    ];
-
-    const SPREADSHEETS = [
-      {
-        file: 'https://docs.google.com/spreadsheets/d/1OMqyHJkcfKIeKHBCKaaGCTyrazzv85uHOBCFI4u__xo/edit?usp=sharing',
-        title: 'Employee Database with Formulas',
-        desc: 'Employee records with 5 columns — name, age, department, salary, and experience — plus AVERAGE formulas calculating the overall salary average and HR-only salary average.',
-        tags: ['Data Entry', 'Formulas'],
-        preview: { headers: ['Name', 'Department', 'Salary'], rows: [['John Smith', 'Marketing', '5,000'], ['Sarah Lee', 'Finance', '8,000'], ['Michael Tan', 'HR', '4,000'], ['Emily Chen', 'Operations', '6,000']] },
-      },
-      {
-        file: 'https://docs.google.com/spreadsheets/d/1-RxRo_IgotXv9Ajdi_T5LehjWoI5oSwLDWGZJBj7A8s/edit?usp=sharing',
-        title: 'Pivot Table Analysis',
-        desc: 'Pivot table summarizing total salaries per department — built from the employee database to compare which departments have the highest combined payroll.',
-        tags: ['Pivot Table', 'Data Analysis'],
-        preview: { headers: ['Department', 'Sum of Salary'], rows: [['Finance', '86,000'], ['HR', '62,500'], ['Marketing', '54,000'], ['Operations', '71,000']] },
-      },
-      {
-        file: 'https://docs.google.com/spreadsheets/d/1Z8h_Us4zDzb5HuodrVg3UtEeNjjXPdt8ovRVIgFyfIE/edit?usp=sharing',
-        title: 'SEO Content Tracker',
-        desc: 'Content optimization log used while rewriting articles about surnames and family history — tracks each piece\'s original title, rewritten SEO-friendly title, and final word count.',
-        tags: ['SEO', 'Content Tracking'],
-        preview: { headers: ['Original Title', 'New Title', 'Words'], rows: [['Denomination by Surname', 'What Denomination by Surname?', '720'], ['Surname Origin Guide', 'Surname Origin: A Comprehensive Guide', '845'], ['Surname Change in Israel', 'Surname Change in Israel', '612']] },
-      },
-      {
-        file: 'https://docs.google.com/spreadsheets/d/1IWxS6PcNALHkcRZWfJiuvM9B5YGD6rKPGZpsBpIyHAM/edit?usp=sharing',
-        title: 'Social Media Content Calendar',
-        desc: 'One-week content plan for a wellness and supplement brand — schedules daily posts across Instagram, LinkedIn, and TikTok with full caption, hashtags, and visual concept for each.',
-        tags: ['Content Planning', 'Social Media'],
-        preview: { headers: ['Date', 'Platform', 'Content Type'], rows: [['May 4 (Mon)', 'Instagram', 'Educational Post'], ['May 5 (Tue)', 'LinkedIn', 'Tip'], ['May 6 (Wed)', 'Instagram', 'Product Spotlight'], ['May 7 (Thu)', 'TikTok', 'Short Video']] },
-      },
-    ];
-
     // Case-study content copied from the source documents, section for section.
     // GoHighLevel demo pages. Set GHL_LIVE to true when they load again
     // (update the two links if GoHighLevel gives you new ones).
@@ -895,6 +852,138 @@
           { t: 'fig', src: 'snip-04-pages-done.jpg?v=4', cap: '4. Open Pages Done → the folder with the same book name. See your image sitting there — that\'s the signal it\'s been processed.' },
           { t: 'fig', src: 'snip-05-transcripts-folder.jpg?v=4', cap: '5. Open Book Transcripts. Find the Google Doc named after your ebook, created automatically.' },
           { t: 'fig', src: 'snip-06-doc-output.jpg?v=4', cap: '6. Open it — the transcribed text is inside.' },
+        ],
+      },
+      {
+        label: 'Personal tool',
+        tab: 'Video Auto Edit',
+        kicker: 'Python · Speech-to-text · CapCut',
+        thumb: 'rtr-06.jpg',
+        kind: 'Personal tool',
+        cardCap: 'Raw talking-head video to an editable CapCut edit',
+        factsLine: 'Drop a video in a folder, get a finished CapCut project back. Every layer stays editable. $0 to run.',
+        builtWith: 'Built with Python, faster-whisper speech-to-text, pyCapCut and FFmpeg, with one-click Windows setup.',
+        gallery: [
+          { src: 'rtr-02.jpg?v=1', cap: '1. Drop a raw video into INBOX\\Short or INBOX\\Long' },
+          { src: 'rtr-04.jpg?v=1', cap: '2. The watcher edits it on its own and says DONE' },
+          { src: 'rtr-05.jpg?v=1', cap: '3. The edit and the cover are waiting in CapCut' },
+          { src: 'rtr-07.jpg?v=1', cap: '4. The cover title is real, editable text' },
+        ],
+        pbr: [
+          ['Problem', 'Editing talking-head videos by hand means the same steps every time: cut pauses, add captions, sound effects, music, a cover and an end card.'],
+          ['Build', 'A Python watcher that cleans the audio, transcribes the speech, cuts pauses and builds a full CapCut project with captions, sounds, overlays and a cover.'],
+          ['Result', 'Drop a raw video in a folder and a finished edit appears in CapCut, with every cut, caption and sound still on its own layer to tweak.'],
+        ],
+        summary: 'Save a raw talking-head video into a folder and a fully edited CapCut project appears a few minutes later. Unlike auto-editors that give you a flat MP4, every cut, caption and sound stays on its own layer, so you can still polish it by hand.',
+        stats: [['2', 'edit styles: short and long'], ['every layer', 'stays editable in CapCut'], ['$0', 'to run, on your own PC']],
+        flow: ['Drop video in folder', 'Clean + transcribe', 'Cut, caption, add sound', 'CapCut project', 'Review + export'],
+        title: 'Video Auto Edit',
+        tagline: 'Built an automation that turns raw talking-head footage into an edited CapCut project, without opening an editor.',
+        meta: [
+          ['Tools used:', 'Python, faster-whisper, pyCapCut, FFmpeg, Windows batch scripts'],
+          ['What I did:', 'Designed the editing steps, wrote the pipeline and the CapCut project writer, and made the one-click setup.'],
+        ],
+        tags: ['Workflow Automation', 'Python', 'Speech-to-Text', 'Video Editing', 'CapCut', 'Folder Watcher'],
+        blocks: [
+          { t: 'h', v: 'The problem' },
+          { t: 'p', v: 'Every talking-head video needs the same edits: cut the pauses, clean the audio, add captions, sound effects and music, then make a cover and an end card.' },
+          { t: 'p', v: 'Doing that by hand for every Reel or YouTube video takes hours, and most auto-editors hand back a flat MP4 you can\'t change.' },
+
+          { t: 'h', v: 'What it does' },
+          { t: 'p', v: 'You drop a raw video into a folder. A few minutes later, a fully edited project is waiting in CapCut, ready to review and export.' },
+          { t: 'sub', v: 'Short-form (9:16, Reels and TikTok)' },
+          { t: 'ul', v: [
+            'Cleaner audio and a lighting fix',
+            'Pauses cut out, with zoom-ins on the cuts',
+            'Captions with key words highlighted',
+            'Jingle and pop sound effects',
+            'A cover photo with editable text, and an end card',
+          ]},
+          { t: 'sub', v: 'Long-form (16:9, YouTube)' },
+          { t: 'ul', v: [
+            'Everything in short-form, plus a hook headline and an opening clip',
+            'Transitions with whooshes at long pauses, and a slow zoom',
+            'A lower third and pop-up text for keywords',
+            'B-roll matched to keywords, alpha-channel overlays, a logo and background music',
+            'A YouTube thumbnail with editable text',
+          ]},
+
+          { t: 'h', v: 'Why it stays editable' },
+          { t: 'p', v: 'Instead of rendering a video, it writes a real CapCut desktop project. Every cut, caption, sound and overlay is a normal layer you can drag, retype or delete.' },
+          { t: 'p', v: 'The automation does the repetitive part, and the creative polish stays in your hands. A clean MP4, an SRT caption file and a cover PNG are also saved as a backup.' },
+
+          { t: 'h', v: 'How to use it' },
+          { t: 'fig', src: 'rtr-01.jpg?v=1', cap: '1. Double-click start.bat and leave the window open. It watches the INBOX folders.' },
+          { t: 'fig', src: 'rtr-02.jpg?v=1', cap: '2. Copy a raw video into INBOX\\Short for Reels or TikTok, or INBOX\\Long for YouTube.' },
+          { t: 'fig', src: 'rtr-03.jpg?v=1', cap: '3. Optional: add a .txt file with the same name to choose the hook and the cover text.' },
+          { t: 'fig', src: 'rtr-04.jpg?v=1', cap: '4. Wait for DONE. The window shows each step as it works.' },
+          { t: 'fig', src: 'rtr-05.jpg?v=1', cap: '5. Reopen CapCut. The auto edit and the cover are in your projects.' },
+          { t: 'fig', src: 'rtr-06.jpg?v=1', cap: '6. Review the edit. Every caption, cut, sound and overlay is its own layer.' },
+          { t: 'fig', src: 'rtr-07.jpg?v=1', cap: '7. Change the cover title if you like, then export it as a still frame.' },
+          { t: 'fig', src: 'rtr-08.jpg?v=1', cap: '8. The raw video moves to DONE, with backup files in OUTPUT.' },
+
+          { t: 'h', v: 'About this build' },
+          { t: 'p', v: 'Video Auto Edit runs on Windows with the CapCut desktop app. The pictures above are illustrations of each step, with a placeholder video.' },
+        ],
+      },
+      {
+        label: 'Personal tool',
+        tab: 'AI Lead Agent',
+        kicker: 'Python · Google Sheets · Telegram',
+        thumb: 'lead-02.jpg',
+        kind: 'Personal tool',
+        cardCap: 'Finds clients, drafts the message, waits for my yes',
+        factsLine: 'Runs every evening on its own. Every lead is logged with a drafted message. Nothing is sent without approval. $0 to run.',
+        builtWith: 'Built with Python, the Google Sheets API and a Telegram bot, scheduled on free cloud runners.',
+        gallery: [
+          { src: 'lead-01.jpg?v=1', cap: '1. A Telegram alert when new leads are found' },
+          { src: 'lead-03.jpg?v=1', cap: '2. Each lead comes with a drafted message' },
+          { src: 'lead-04.jpg?v=1', cap: '3. Approve the ones worth contacting' },
+          { src: 'lead-05.jpg?v=1', cap: '4. Claude applies in my browser after my yes' },
+        ],
+        pbr: [
+          ['Problem', 'Finding freelance clients meant hours of searching job boards and maps, then writing a new message for each one.'],
+          ['Build', 'A Python agent that searches for leads every day, scores why each one fits, drafts a message, logs it to a Google Sheet and alerts me on Telegram.'],
+          ['Result', 'Leads arrive with a ready-to-edit message. I approve the good ones, and nothing goes out without my yes.'],
+        ],
+        summary: 'Every evening it searches for businesses and job posts that need automation work, writes a short reason each one fits, drafts a personalized message and logs it all in a Google Sheet. A Telegram alert tells me when there are new leads. I review, approve and send.',
+        stats: [['daily', 'runs on its own'], ['$0', 'running cost'], ['0', 'messages sent without approval']],
+        flow: ['Daily search', 'Score + draft message', 'Sheet + Telegram alert', 'I approve', 'Send or apply'],
+        title: 'AI Lead Agent',
+        tagline: 'Built an agent that finds freelance clients for me, drafts the outreach and waits for my approval.',
+        meta: [
+          ['Tools used:', 'Python, Google Sheets API, Telegram Bot API, scheduled cloud runs, Claude in Chrome'],
+          ['What I did:', 'Wrote the agent, the lead scoring and message prompts, the Sheet layout and the Telegram alerts.'],
+        ],
+        tags: ['AI Agent', 'Lead Generation', 'Python', 'Google Sheets API', 'Telegram Bot', 'Human-in-the-Loop'],
+        blocks: [
+          { t: 'h', v: 'The problem' },
+          { t: 'p', v: 'Finding clients takes as long as the work itself. You search job boards and maps, check each business, and write a new message every time.' },
+          { t: 'p', v: 'Most of that is repetitive, but the final call on who to contact, and what to say, should still be yours.' },
+
+          { t: 'h', v: 'What it does' },
+          { t: 'ul', v: [
+            'Searches for new leads every evening: job posts asking for automation work, and local businesses with gaps like no online booking or slow replies',
+            'Writes a short reason each lead fits',
+            'Drafts a personalized message for each one',
+            'Logs everything in one Google Sheet with a Status column',
+            'Sends a Telegram alert with the top picks',
+          ]},
+
+          { t: 'h', v: 'Why a human stays in the loop' },
+          { t: 'p', v: 'The agent never sends outreach by itself. I read every draft, change what I want and mark the good ones Approved.' },
+          { t: 'p', v: 'For job applications, Claude fills in the form in my own browser and asks before it clicks submit. That keeps every message personal and avoids spam.' },
+
+          { t: 'h', v: 'How to use it' },
+          { t: 'fig', src: 'lead-01.jpg?v=1', cap: '1. Get the Telegram alert with the day\'s top leads.' },
+          { t: 'fig', src: 'lead-02.jpg?v=1', cap: '2. Open the Sheet. Every lead is logged with where it came from and why it fits.' },
+          { t: 'fig', src: 'lead-03.jpg?v=1', cap: '3. Read the drafted message and edit it if needed.' },
+          { t: 'fig', src: 'lead-04.jpg?v=1', cap: '4. Mark the ones worth contacting as Approved.' },
+          { t: 'fig', src: 'lead-05.jpg?v=1', cap: '5. Send the message, or have Claude apply in your browser after your yes.' },
+          { t: 'fig', src: 'lead-06.jpg?v=1', cap: '6. Track each lead from Sent to Replied to Interview in the same Sheet.' },
+
+          { t: 'h', v: 'About this build' },
+          { t: 'p', v: 'It costs nothing to run: it uses free tiers and a free timer to start each daily run. The pictures above are illustrations of each step, with sample businesses and numbers.' },
         ],
       },
     ];
@@ -1181,11 +1270,7 @@
       const [sel, setSel] = useState(0);
       const [full, setFull] = useState(false);
 
-      const items = CASES.map((c, i) => ({ kind: 'case', i: i, title: c.title, cap: c.cardCap, badge: c.demo ? 'Demo build' : 'Personal tool', demo: c.demo }))
-        .concat([
-          { kind: 'design', title: 'Social media designs', cap: 'Ads and promo posts from my social media work', badge: 'Design' },
-          { kind: 'sheets', title: 'Spreadsheet work', cap: 'Formulas, pivot tables and content trackers', badge: 'Sheets' },
-        ]);
+      const items = CASES.map((c, i) => ({ kind: 'case', i: i, title: c.title, cap: c.cardCap, badge: c.demo ? 'Demo build' : 'Personal tool', demo: c.demo }));
 
       const onScroll = () => {
         const t = trackRef.current; if (!t) return;
@@ -1233,21 +1318,13 @@
         if (d && window.innerWidth < 900) scrollToTarget(d);
       };
 
-      const media = (it) => {
-        if (it.kind === 'case') return h('div', { className: 'media' }, h('img', { src: CASES[it.i].thumb, alt: '', loading: 'lazy', decoding: 'async', width: 1280, height: 720 }));
-        if (it.kind === 'design') return h('div', { className: 'media grid4' }, DESIGNS.slice(0, 3).map((d, j) => h('img', { key: j, src: d.src, alt: '', loading: 'lazy', decoding: 'async' })));
-        const sh = SPREADSHEETS[0];
-        return h('div', { className: 'media sheetbg' },
-          h('div', { className: 'sheet-preview', style: { width: '100%', background: 'rgba(0,0,0,.55)' } },
-            h('table', null, h('thead', null, h('tr', null, sh.preview.headers.map((x, j) => h('th', { key: j }, x)))),
-              h('tbody', null, sh.preview.rows.map((r, j) => h('tr', { key: j }, r.map((c, k) => h('td', { key: k }, c))))))));
-      };
+      const media = (it) => h('div', { className: 'media' }, h('img', { src: CASES[it.i].thumb, alt: '', loading: 'lazy', decoding: 'async', width: 1280, height: 720 }));
 
       return h('section', { id: 'projects', className: 'section', 'aria-labelledby': 'projects-title' },
         h('div', { className: 'glow b', 'aria-hidden': 'true' }),
         h('div', { className: 'wrap', style: { position: 'relative', zIndex: 1 } },
           h(Head, { kicker: 'Projects', id: 'projects-title', title: 'Automations, explained step by step.',
-            sub: 'My two automation builds run inside GoHighLevel and Google Workspace, so each one comes with screenshots and a full write-up. You\'ll also find design and spreadsheet work from my earlier roles. Pick a card to see the details.' }),
+            sub: 'My automation builds, from GoHighLevel and Google Workspace to Python tools that run on their own. Each one comes with screenshots and a full write-up. Pick a card to see the details.' }),
           h('div', { className: 'carousel' },
             h('button', { type: 'button', className: 'car-btn prev', onClick: () => go(-1), disabled: cur === 0, 'aria-label': 'Previous projects' }, h(Icon, { n: 'left' })),
             h('ul', Object.assign({ className: 'track', ref: trackRef, onScroll: onScroll, style: { listStyle: 'none' } }, dragProps),
@@ -1265,7 +1342,7 @@
           ),
           h(ProjectDetail, { item: items[sel], full: full, setFull: setFull, openBox: openBox }),
           h('p', Object.assign({ className: 'honest' }, rv(0)), h(Icon, { n: 'info' }),
-            h('span', null, h('strong', null, 'To be clear: '), 'both automation builds are my own work and tested end to end, but neither has been used by a paying client yet. The GoHighLevel system is built for a made-up company.')),
+            h('span', null, h('strong', null, 'To be clear: '), 'every build here is my own idea and work, made with the help of artificial intelligence. None has been used by a paying client yet. The GoHighLevel system is built for a made-up company, and the Video Auto Edit and AI Lead Agent pictures are illustrations of each step, with sample data.')),
           h(Demos)
         )
       );
@@ -1295,35 +1372,6 @@
 
     function ProjectDetail(props) {
       const it = props.item, openBox = props.openBox;
-      if (it.kind === 'design') {
-        const items = DESIGNS.map(p => ({ src: p.src, cap: p.title + ', ' + p.category.replace(' · ', ', ') }));
-        return h('div', { className: 'detail', 'data-reveal': '', id: 'project-detail', role: 'region', 'aria-label': 'Project details' },
-          h('div', { style: { gridColumn: '1 / -1' } },
-            h('span', { className: 'badge' }, 'Design'),
-            h('h3', null, 'Social media designs'),
-            h('p', { className: 'sum' }, 'Ads and promotional posts I designed in Canva across food, fashion, e-commerce and health products. Click any design to see it bigger.'),
-            h('div', { className: 'designs' },
-              DESIGNS.map((p, i) => h('div', { key: i },
-                h('button', { type: 'button', className: 'img-btn', onClick: e => openBox(items, i, e.currentTarget), 'aria-label': 'View larger: ' + items[i].cap },
-                  h('img', { src: p.src, alt: '', loading: 'lazy', decoding: 'async', width: p.w, height: p.h })),
-                h('p', null, p.title + ', ' + p.category.replace(' · ', ', ')))))
-          ));
-      }
-      if (it.kind === 'sheets') {
-        return h('div', { className: 'detail', 'data-reveal': '', id: 'project-detail', role: 'region', 'aria-label': 'Project details' },
-          h('div', { style: { gridColumn: '1 / -1' } },
-            h('span', { className: 'badge' }, 'Sheets'),
-            h('h3', null, 'Spreadsheet work'),
-            h('p', { className: 'sum' }, 'Data entry, formulas, pivot tables and content planning. Each one opens the live Google Sheet.'),
-            h('div', { className: 'sheets', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' } },
-              SPREADSHEETS.map((sh, i) => h('article', { key: i, className: 'sheet' },
-                h('h4', null, sh.title), h('p', null, sh.desc),
-                h('div', { className: 'sheet-preview' }, h('table', null,
-                  h('thead', null, h('tr', null, sh.preview.headers.map((x, j) => h('th', { key: j, scope: 'col' }, x)))),
-                  h('tbody', null, sh.preview.rows.map((r, j) => h('tr', { key: j }, r.map((c, k) => h('td', { key: k }, c))))))),
-                h('a', { href: sh.file, target: '_blank', rel: 'noopener', className: 'text-link' }, 'Open the Google Sheet'))))
-          ));
-      }
       const c = CASES[it.i];
       const gallery = [{ src: c.thumb, cap: c.title }].concat(c.gallery || []);
       return h('div', { className: 'detail', 'data-reveal': '', id: 'project-detail', role: 'region', 'aria-label': 'Project details: ' + c.title },
